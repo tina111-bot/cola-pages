@@ -82,6 +82,20 @@
   /* 顶部 */
   .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:24px}
   .date{font-size:13px;color:var(--dim);letter-spacing:.06em}
+  .datebar{display:flex;align-items:center;gap:5px}
+  .navbtn{
+    width:25px;height:25px;border-radius:50%;border:1px solid var(--line);
+    background:var(--card);color:var(--dim);font-size:15px;line-height:1;padding:0;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .navbtn:disabled{opacity:.25;cursor:default}
+  .navbtn:active:not(:disabled){transform:scale(.93)}
+  .pastbar{display:none;align-items:center;gap:8px;margin:-14px 0 18px;font-size:12px;color:var(--dim)}
+  .pastbar.show{display:flex}
+  .backlink{
+    font:inherit;font-size:12px;color:var(--warm);background:none;border:none;
+    padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;
+  }
   .streak{text-align:right;flex:0 0 auto}
   .streak b{font-size:34px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .streak span{font-size:12px;color:var(--dim);margin-left:3px}
@@ -169,6 +183,7 @@
   .day .cell.f2{background:var(--f2bg);border-color:var(--f2bd);color:var(--f2tx)}
   .day .cell.f3{background:var(--f3bg);border-color:var(--f3bd);color:var(--f3tx)}
   .day.today .cell{box-shadow:0 0 0 1.5px var(--dim) inset}
+  .day.sel .cell{box-shadow:0 0 0 1.5px var(--warm) inset}
   .legend{font-size:11.5px;color:var(--dim2);margin-top:10px;letter-spacing:.02em}
 
   /* 底部 */
@@ -225,11 +240,20 @@
 <body>
 
   <div class="top">
-    <div class="date" id="date"></div>
+    <div class="datebar">
+      <button class="navbtn" id="prev" aria-label="前一天">‹</button>
+      <div class="date" id="date"></div>
+      <button class="navbtn" id="next" aria-label="后一天">›</button>
+    </div>
     <div class="streak">
       <em>连打</em>
       <b id="streak">0</b><span>天</span>
     </div>
+  </div>
+
+  <div class="pastbar" id="pastbar">
+    <span>在补记这一天</span>
+    <button class="backlink" id="back">回到今天</button>
   </div>
 
   <h1>三道闸，点完就关。</h1>
@@ -258,7 +282,7 @@
       <div class="dot"></div>
       <div class="body">
         <div class="name">23:30 放下手机</div>
-        <div class="hint">手机出去，人不出去</div>
+        <div class="hint">不用当场点，第二天早上再记</div>
       </div>
     </div>
   </div>
@@ -340,7 +364,8 @@
 
   var db = load();
   var tk = todayKey();
-  var rec = dayOf(db, tk);
+  var curKey = tk;
+  var rec = dayOf(db, curKey);
 
   /* ---------- 主题 ---------- */
   var themeBtn = document.getElementById("theme");
@@ -359,10 +384,38 @@
     applyTheme(next, true);
   });
 
-  /* ---------- 日期显示 ---------- */
-  var now = new Date();
-  document.getElementById("date").textContent =
-    (now.getMonth()+1)+"月"+now.getDate()+"日 · 周"+WEEKDAYS[now.getDay()];
+  /* ---------- 日期显示与翻天 ---------- */
+  function fromKey(k){
+    var a = k.split("-");
+    return new Date(parseInt(a[0],10), parseInt(a[1],10)-1, parseInt(a[2],10));
+  }
+  var dateEl = document.getElementById("date");
+  var prevBtn = document.getElementById("prev");
+  var nextBtn = document.getElementById("next");
+  var pastbar = document.getElementById("pastbar");
+
+  function paintDate(){
+    var d = fromKey(curKey);
+    dateEl.textContent = (d.getMonth()+1)+"月"+d.getDate()+"日 · 周"+WEEKDAYS[d.getDay()];
+    nextBtn.disabled = (curKey >= tk);
+    pastbar.classList.toggle("show", curKey !== tk);
+  }
+
+  function setDay(k){
+    if(k > tk) return;
+    curKey = k;
+    rec = dayOf(db, curKey);
+    noteEl.value = rec.note || "";
+    paintDate(); paintGates(); paintMeals(); paintStreak(); paintWeek(); paintTags(); paintStop();
+  }
+
+  prevBtn.addEventListener("click", function(){
+    var d = fromKey(curKey); d.setDate(d.getDate()-1); setDay(ymd(d));
+  });
+  nextBtn.addEventListener("click", function(){
+    var d = fromKey(curKey); d.setDate(d.getDate()+1); setDay(ymd(d));
+  });
+  document.getElementById("back").addEventListener("click", function(){ setDay(tk); });
 
   /* ---------- 闸 ---------- */
   var gateEls = document.querySelectorAll(".gate");
@@ -371,7 +424,9 @@
       var el = gateEls[i];
       el.classList.toggle("on", !!rec[el.getAttribute("data-k")]);
     }
-    document.getElementById("done").classList.toggle("show", countOn(rec) === 3);
+    var doneEl = document.getElementById("done");
+    doneEl.textContent = (curKey === tk ? "今天" : "这天") + "三道闸都过了。就这样，够好了。";
+    doneEl.classList.toggle("show", countOn(rec) === 3);
   }
 
   /* ---------- 连打 ---------- */
@@ -395,7 +450,7 @@
       var k = ymd(d);
       var n = countOn(db.days[k]);
       var col = document.createElement("div");
-      col.className = "day" + (k===tk ? " today" : "");
+      col.className = "day" + (k===tk ? " today" : "") + (k===curKey ? " sel" : "");
       var wd = document.createElement("div");
       wd.className = "wd";
       wd.textContent = WEEKDAYS[d.getDay()];
@@ -403,6 +458,10 @@
       cell.className = "cell" + (n>0 ? " f"+n : "");
       cell.textContent = n;
       col.appendChild(wd); col.appendChild(cell);
+      col.style.cursor = "pointer";
+      col.addEventListener("click", (function(kk){
+        return function(){ setDay(kk); };
+      })(k));
       wrap.appendChild(col);
       d.setDate(d.getDate()+1);
     }
@@ -555,7 +614,7 @@
   });
 
   /* ---------- 首屏 ---------- */
-  paintMeals(); paintGates(); paintStreak(); paintWeek(); paintTags(); paintStop();
+  paintDate(); paintGates(); paintMeals(); paintStreak(); paintWeek(); paintTags(); paintStop();
 })();
 </script>
 </body>
