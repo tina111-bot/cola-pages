@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta id="themecolor" name="theme-color" content="#f5f3ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="三闸">
+<title>三闸 · 每天三道闸</title>
+<script>
+  try{
+    var t = localStorage.getItem("sanzha.theme");
+    if(t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+  }catch(e){}
+</script>
+<style>
+  :root, [data-theme="light"]{
+    --bg:#f5f3ee;
+    --card:#ffffff;
+    --card-on:#e9f4ed;
+    --line:#e3ddd1;
+    --line-on:#b9dac8;
+    --txt:#1f2328;
+    --dim:#8a8478;
+    --dim2:#b0aa9e;
+    --key:#2f8f5b;
+    --warm:#a4621a;
+    --warm-soft:#faeedd;
+    --warm-line:#ebd0ac;
+    --tag-bg:#efece6;
+    --tag-tx:#6b665c;
+    --field-bg:#faf8f4;
+    --dot-line:#c4bdae;
+    --check:#ffffff;
+    --btn-tx:#6b665a;
+    --cell-bg:#eeebe3;
+    --f1bg:#e9f3ec; --f1bd:#d5e7dc; --f1tx:#5aa47a;
+    --f2bg:#d7ebdf; --f2bd:#bfe0cc; --f2tx:#35855a;
+    --f3bg:#c3e2d0; --f3bd:#a8d6ba; --f3tx:#256c48;
+    --toast-bg:#2a2f35; --toast-tx:#f2f3f5;
+  }
+  [data-theme="dark"]{
+    --bg:#0d0f12;
+    --card:#161a1f;
+    --card-on:#1e2a22;
+    --line:#242a31;
+    --line-on:#2c4a38;
+    --txt:#e8eaed;
+    --dim:#7d858f;
+    --dim2:#4d555f;
+    --key:#6fcf8f;
+    --warm:#e8a44c;
+    --warm-soft:#3a2a1a;
+    --warm-line:#5a4227;
+    --tag-bg:#1c2127;
+    --tag-tx:#b9c1ca;
+    --field-bg:#1c2127;
+    --dot-line:#39424d;
+    --check:#0d0f12;
+    --btn-tx:#7d858f;
+    --cell-bg:#151a1f;
+    --f1bg:#1b2a20; --f1bd:#2a3d2f; --f1tx:#6fcf8f;
+    --f2bg:#233327; --f2bd:#33503b; --f2tx:#8ada9f;
+    --f3bg:#2c4433; --f3bd:#3d6449; --f3tx:#b4ecc3;
+    --toast-bg:#232a31; --toast-tx:#dfe3e7;
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    padding:calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+    max-width:520px;margin:0 auto;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+    transition:background .2s ease,color .2s ease;
+  }
+
+  /* 顶部 */
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:24px}
+  .date{font-size:13px;color:var(--dim);letter-spacing:.06em}
+  .streak{text-align:right;flex:0 0 auto}
+  .streak b{font-size:34px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .streak span{font-size:12px;color:var(--dim);margin-left:3px}
+  .streak em{display:block;font-style:normal;font-size:11px;color:var(--dim2);letter-spacing:.12em;margin-bottom:-2px}
+
+  h1{font-size:15px;font-weight:500;color:var(--dim);margin:0 0 13px;letter-spacing:.02em}
+
+  /* 三道闸 */
+  .gates{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
+  .gate{
+    display:flex;align-items:center;gap:14px;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:18px 16px;cursor:pointer;
+    box-shadow:0 1px 2px rgba(31,35,40,.035);
+    transition:background .18s ease,border-color .18s ease,transform .12s ease;
+    user-select:none;
+  }
+  .gate:active{transform:scale(.985)}
+  .gate .dot{
+    width:22px;height:22px;border-radius:50%;
+    border:1.5px solid var(--dot-line);flex:0 0 auto;position:relative;
+    transition:all .18s ease;
+  }
+  .gate .body{flex:1;min-width:0}
+  .gate .name{font-size:17px;font-weight:500;letter-spacing:.01em}
+  .gate .hint{font-size:12.5px;color:var(--dim);margin-top:2px}
+  .gate.on{background:var(--card-on);border-color:var(--line-on)}
+  .gate.on .dot{background:var(--key);border-color:var(--key)}
+  .gate.on .dot::after{
+    content:"";position:absolute;left:6px;top:7px;
+    width:8px;height:4px;border-left:2px solid var(--check);border-bottom:2px solid var(--check);
+    transform:rotate(-45deg);
+  }
+  .meals{display:flex;gap:7px;margin-top:9px}
+  .meal{
+    font-size:12.5px;padding:5px 13px;border-radius:999px;
+    background:var(--tag-bg);color:var(--tag-tx);
+    cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
+  }
+  .meal:active{transform:scale(.96)}
+  .meal.on{background:var(--key);color:var(--check)}
+
+  /* 卡片块 */
+  .block{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(31,35,40,.035)}
+  .block .label{font-size:12px;color:var(--dim);letter-spacing:.1em;margin-bottom:12px}
+  .tags{display:flex;flex-wrap:wrap;gap:8px}
+  .tag{
+    font-size:13.5px;padding:8px 13px;border-radius:999px;
+    background:var(--tag-bg);color:var(--tag-tx);border:1px solid transparent;
+    cursor:pointer;transition:all .15s ease;user-select:none;
+  }
+  .tag:active{transform:scale(.96)}
+  .tag.on{background:var(--warm-soft);color:var(--warm);border-color:var(--warm-line)}
+  .tagtip{display:none;margin-top:11px;font-size:12px;color:var(--key);line-height:1.55}
+  .tagtip.show{display:block}
+  .note{
+    width:100%;margin-top:12px;background:var(--field-bg);border:1px solid var(--line);
+    border-radius:11px;color:var(--txt);font:inherit;font-size:14px;
+    padding:11px 12px;resize:none;outline:none;
+  }
+  .note::placeholder{color:var(--dim2)}
+  .note:focus{border-color:var(--dot-line)}
+
+  /* 打住 */
+  .stop-row{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);display:flex;align-items:center;gap:12px}
+  .stopbtn{
+    flex:0 0 auto;background:transparent;border:1px solid var(--line-on);color:var(--key);
+    font:inherit;font-size:13.5px;padding:10px 15px;border-radius:11px;cursor:pointer;
+    transition:all .18s ease;
+  }
+  .stopbtn:active{transform:scale(.97)}
+  .stopbtn.on{background:var(--card-on);border-color:var(--line-on)}
+  .stophint{font-size:12px;color:var(--dim);line-height:1.5}
+
+  /* 七天 */
+  .week{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-bottom:8px}
+  .day{text-align:center}
+  .day .wd{font-size:11px;color:var(--dim2);margin-bottom:6px}
+  .day .cell{
+    height:44px;border-radius:11px;background:var(--cell-bg);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;color:var(--dim2);font-variant-numeric:tabular-nums;
+  }
+  .day .cell.f1{background:var(--f1bg);border-color:var(--f1bd);color:var(--f1tx)}
+  .day .cell.f2{background:var(--f2bg);border-color:var(--f2bd);color:var(--f2tx)}
+  .day .cell.f3{background:var(--f3bg);border-color:var(--f3bd);color:var(--f3tx)}
+  .day.today .cell{box-shadow:0 0 0 1.5px var(--dim) inset}
+  .legend{font-size:11.5px;color:var(--dim2);margin-top:10px;letter-spacing:.02em}
+
+  /* 底部 */
+  .foot{display:flex;gap:10px;margin-top:26px}
+  .btn{
+    flex:1;background:transparent;border:1px solid var(--line);border-radius:12px;
+    color:var(--btn-tx);font:inherit;font-size:13px;padding:13px 4px;cursor:pointer;
+  }
+  .btn:active{background:var(--card)}
+  .theme-row{text-align:center;margin-top:18px}
+  .linkbtn{
+    background:none;border:none;font:inherit;font-size:12px;color:var(--dim2);
+    cursor:pointer;padding:8px 12px;letter-spacing:.04em;
+  }
+
+  .done{
+    margin-top:20px;text-align:center;font-size:14px;color:var(--key);
+    opacity:0;transition:opacity .4s ease;letter-spacing:.02em;
+  }
+  .done.show{opacity:1}
+  .toast{
+    position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));
+    transform:translate(-50%,14px);background:var(--toast-bg);color:var(--toast-tx);
+    font-size:13px;padding:10px 16px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:all .24s ease;z-index:9;
+    box-shadow:0 4px 16px rgba(0,0,0,.14);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ===== B：暖陶土 ===== */
+  :root,[data-theme="light"]{
+    --bg:#fdf7ee; --card:#ffffff; --card-on:#faeee5;
+    --line:#f0e3d4; --line-on:#e8c8b1;
+    --txt:#2a211b; --dim:#8d7c6c; --dim2:#bda994;
+    --key:#4a7c46; --warm:#bd5a34; --warm-soft:#fbe9dd; --warm-line:#eecbb3;
+    --tag-bg:#f4ece0; --tag-tx:#77644f; --field-bg:#fdfaf5; --dot-line:#c9b7a2;
+    --cell-bg:#f2e8d9;
+    --f1bg:#eaf0e4; --f1bd:#d3e0c9; --f1tx:#5f8a57;
+    --f2bg:#dbe8d2; --f2bd:#c2d6b5; --f2tx:#4a7742;
+    --f3bg:#c9dcbe; --f3bd:#aec9a0; --f3tx:#3b6434;
+  }
+  body{background:linear-gradient(180deg,#fdf9f2 0%,#fbf2e5 100%);background-attachment:fixed}
+  [data-theme="dark"] body{background:linear-gradient(180deg,#101317 0%,#0a0c0f 100%)}
+  h1{font-size:16.5px;font-weight:600;color:var(--txt);opacity:.62;letter-spacing:.04em}
+  .streak b{color:var(--warm)}
+  .streak em{color:var(--warm);opacity:.55}
+  .gate{box-shadow:0 2px 10px rgba(125,92,50,.07);border-color:transparent}
+  .gate.on{box-shadow:0 2px 12px rgba(74,124,70,.12)}
+  .block{border-color:transparent;box-shadow:0 2px 10px rgba(125,92,50,.07)}
+  .gate .name{font-size:17.5px}
+
+</style>
+</head>
+<body>
+
+  <div class="top">
+    <div class="date" id="date"></div>
+    <div class="streak">
+      <em>连打</em>
+      <b id="streak">0</b><span>天</span>
+    </div>
+  </div>
+
+  <h1>三道闸，点完就关。</h1>
+
+  <div class="gates" id="gates">
+    <div class="gate" data-k="move">
+      <div class="dot"></div>
+      <div class="body">
+        <div class="name">动了</div>
+        <div class="hint">十分钟也算，快走、拉伸、随便动</div>
+      </div>
+    </div>
+    <div class="gate" data-k="eat">
+      <div class="dot"></div>
+      <div class="body">
+        <div class="name">规矩吃</div>
+        <div class="hint">哪顿没吃到撑，就点哪顿</div>
+        <div class="meals" id="meals">
+          <div class="meal" data-m="0">早</div>
+          <div class="meal" data-m="1">午</div>
+          <div class="meal" data-m="2">晚</div>
+        </div>
+      </div>
+    </div>
+    <div class="gate" data-k="sleep">
+      <div class="dot"></div>
+      <div class="body">
+        <div class="name">23:30 放下手机</div>
+        <div class="hint">手机出去，人不出去</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="label">今天多吃了什么</div>
+    <div class="tags" id="tags">
+      <div class="tag" data-t="宵夜">宵夜</div>
+      <div class="tag" data-t="甜饮">甜饮</div>
+      <div class="tag" data-t="外卖">外卖</div>
+      <div class="tag" data-t="加了饭">加了饭</div>
+      <div class="tag" data-t="零食">零食</div>
+      <div class="tag" data-t="酒">酒</div>
+    </div>
+    <div class="tagtip" id="tagtip">不算破功。记个几点、手停没停，就够了。</div>
+    <textarea class="note" id="note" rows="2" placeholder="什么时候、当时在等什么（可选）"></textarea>
+    <div class="stop-row">
+      <button class="stopbtn" id="stop">吃完了，打住</button>
+      <div class="stophint" id="stophint">收走剩下的、去刷个牙。这一轮就结了。</div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="label">这七天</div>
+    <div class="week" id="week"></div>
+    <div class="legend">格子里是当天点亮的闸数，0–3</div>
+  </div>
+
+  <div class="done" id="done">今天三道闸都过了。就这样，够好了。</div>
+
+  <div class="foot">
+    <button class="btn" id="export">导出记录</button>
+    <button class="btn" id="clear">清空</button>
+  </div>
+
+  <div class="theme-row">
+    <button class="linkbtn" id="theme">切换到深色</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "sanzha.v1";
+  var THEME_KEY = "sanzha.theme";
+  var GATES = ["move","eat","sleep"];
+  var WEEKDAYS = ["日","一","二","三","四","五","六"];
+
+  /* ---------- 存储 ---------- */
+  var mem = null;
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      return raw ? JSON.parse(raw) : {days:{}};
+    }catch(e){ return mem || {days:{}}; }
+  }
+  function save(db){
+    mem = db;
+    try{ localStorage.setItem(KEY, JSON.stringify(db)); return true; }
+    catch(e){ return false; }
+  }
+
+  /* ---------- 日期 ---------- */
+  function ymd(d){
+    var m = d.getMonth()+1, day = d.getDate();
+    return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(day<10?"0":"")+day;
+  }
+  function todayKey(){ return ymd(new Date()); }
+  function dayOf(db, k){
+    if(!db.days[k]) db.days[k] = {};
+    return db.days[k];
+  }
+  function countOn(rec){
+    var n = 0;
+    for(var i=0;i<GATES.length;i++){ if(rec && rec[GATES[i]]) n++; }
+    return n;
+  }
+
+  var db = load();
+  var tk = todayKey();
+  var rec = dayOf(db, tk);
+
+  /* ---------- 主题 ---------- */
+  var themeBtn = document.getElementById("theme");
+  function applyTheme(t, keep){
+    document.documentElement.setAttribute("data-theme", t);
+    themeBtn.textContent = (t === "dark") ? "切换到浅色" : "切换到深色";
+    var m = document.getElementById("themecolor");
+    if(m) m.setAttribute("content", (t === "dark") ? "#0d0f12" : "#f5f3ee");
+    if(keep){
+      try{ localStorage.setItem(THEME_KEY, t); }catch(e){}
+    }
+  }
+  applyTheme(document.documentElement.getAttribute("data-theme") || "light", false);
+  themeBtn.addEventListener("click", function(){
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next, true);
+  });
+
+  /* ---------- 日期显示 ---------- */
+  var now = new Date();
+  document.getElementById("date").textContent =
+    (now.getMonth()+1)+"月"+now.getDate()+"日 · 周"+WEEKDAYS[now.getDay()];
+
+  /* ---------- 闸 ---------- */
+  var gateEls = document.querySelectorAll(".gate");
+  function paintGates(){
+    for(var i=0;i<gateEls.length;i++){
+      var el = gateEls[i];
+      el.classList.toggle("on", !!rec[el.getAttribute("data-k")]);
+    }
+    document.getElementById("done").classList.toggle("show", countOn(rec) === 3);
+  }
+
+  /* ---------- 连打 ---------- */
+  function paintStreak(){
+    var d = new Date(), n = 0;
+    if(countOn(db.days[ymd(d)]) === 0) d.setDate(d.getDate()-1);
+    while(n < 999){
+      if(countOn(db.days[ymd(d)]) >= 1){ n++; d.setDate(d.getDate()-1); }
+      else break;
+    }
+    document.getElementById("streak").textContent = n;
+  }
+
+  /* ---------- 七天 ---------- */
+  function paintWeek(){
+    var wrap = document.getElementById("week");
+    wrap.innerHTML = "";
+    var d = new Date();
+    d.setDate(d.getDate()-6);
+    for(var i=0;i<7;i++){
+      var k = ymd(d);
+      var n = countOn(db.days[k]);
+      var col = document.createElement("div");
+      col.className = "day" + (k===tk ? " today" : "");
+      var wd = document.createElement("div");
+      wd.className = "wd";
+      wd.textContent = WEEKDAYS[d.getDay()];
+      var cell = document.createElement("div");
+      cell.className = "cell" + (n>0 ? " f"+n : "");
+      cell.textContent = n;
+      col.appendChild(wd); col.appendChild(cell);
+      wrap.appendChild(col);
+      d.setDate(d.getDate()+1);
+    }
+  }
+
+  /* ---------- 标签与备注 ---------- */
+  var tagEls = document.querySelectorAll(".tag");
+  function tags(){ return Array.isArray(rec.tags) ? rec.tags : (rec.tags = []); }
+  function paintTags(){
+    var on = tags();
+    for(var i=0;i<tagEls.length;i++){
+      tagEls[i].classList.toggle("on", on.indexOf(tagEls[i].getAttribute("data-t")) >= 0);
+    }
+    var snack = on.indexOf("零食") >= 0 || on.indexOf("宵夜") >= 0;
+    document.getElementById("tagtip").classList.toggle("show", snack);
+  }
+  var noteEl = document.getElementById("note");
+  noteEl.value = rec.note || "";
+
+  var stopBtn = document.getElementById("stop");  var stopHint = document.getElementById("stophint");
+  function paintStop(){
+    var on = !!rec.stop;
+    stopBtn.classList.toggle("on", on);
+    stopBtn.textContent = on ? "已经打住" : "吃完了，打住";
+    stopHint.textContent = on
+      ? "这一轮结了。不补第二口，也不用明天还债。"
+      : "收走剩下的、去刷个牙。这一轮就结了。";
+  }
+  stopBtn.addEventListener("click", function(){
+    rec.stop = rec.stop ? 0 : 1;
+    persist();
+  });
+
+  /* ---------- 三顿饭 ---------- */
+  var mealEls = document.querySelectorAll(".meal");
+  function mealsArr(){
+    if(!Array.isArray(rec.meals) || rec.meals.length !== 3) rec.meals = [0,0,0];
+    return rec.meals;
+  }
+  function paintMeals(){
+    var m = mealsArr(), n = 0;
+    for(var i=0;i<mealEls.length;i++){
+      var on = !!m[i];
+      if(on) n++;
+      mealEls[i].classList.toggle("on", on);
+    }
+    rec.eat = n > 0 ? 1 : 0;
+  }
+  for(var k=0;k<mealEls.length;k++){
+    mealEls[k].addEventListener("click", function(ev){
+      ev.stopPropagation();
+      var idx = parseInt(this.getAttribute("data-m"), 10);
+      var m = mealsArr();
+      m[idx] = m[idx] ? 0 : 1;
+      persist();
+    });
+  }
+
+  function persist(){
+    paintMeals();
+    var ok = save(db);
+    paintGates(); paintStreak(); paintWeek(); paintStop();
+    return ok;
+  }
+
+  /* ---------- 事件 ---------- */
+  for(var i=0;i<gateEls.length;i++){
+    gateEls[i].addEventListener("click", function(){
+      var k = this.getAttribute("data-k");
+      if(k === "eat"){
+        var m = mealsArr();
+        var any = m[0] || m[1] || m[2];
+        rec.meals = any ? [0,0,0] : [1,1,1];
+      } else {
+        rec[k] = rec[k] ? 0 : 1;
+      }
+      if(!persist()) toast("这个浏览器不让存，记录只在这次打开里");
+    });
+  }
+
+  for(var j=0;j<tagEls.length;j++){
+    tagEls[j].addEventListener("click", function(){
+      var t = this.getAttribute("data-t");
+      var arr = tags(), at = arr.indexOf(t);
+      if(at >= 0) arr.splice(at,1); else arr.push(t);
+      persist(); paintTags();
+    });
+  }
+
+  var noteTimer = null;
+  noteEl.addEventListener("input", function(){
+    rec.note = noteEl.value;
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(function(){ persist(); }, 400);
+  });
+
+  document.getElementById("export").addEventListener("click", function(){
+    var lines = ["日期,动了,早饭,午饭,晚饭,规矩吃,放下手机,打住,闸数,标签,备注"];
+    var keys = Object.keys(db.days).sort();
+    var onCount = 0;
+    for(var i=0;i<keys.length;i++){
+      var k = keys[i], r = db.days[k] || {};
+      var n = countOn(r);
+      if(n === 0 && !r.stop && !(r.tags && r.tags.length) && !r.note) continue;
+      onCount++;
+      lines.push([
+        k,
+        r.move?1:0,
+        (r.meals&&r.meals[0])?1:0, (r.meals&&r.meals[1])?1:0, (r.meals&&r.meals[2])?1:0,
+        r.eat?1:0, r.sleep?1:0, r.stop?1:0, n,
+        (r.tags||[]).join("|"),
+        (r.note||"").replace(/[\n\r,]/g," ")
+      ].join(","));
+    }
+    if(onCount === 0){ toast("还没有记录"); return; }
+    var blob = new Blob(["\ufeff"+lines.join("\n")], {type:"text/csv;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "三闸-"+todayKey()+".csv";
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+    toast("导出 "+onCount+" 天");
+  });
+
+  document.getElementById("clear").addEventListener("click", function(){
+    if(!confirm("清空全部记录？这个不能撤销。")) return;
+    db = {days:{}};
+    rec = dayOf(db, tk);
+    noteEl.value = "";
+    save(db);
+    paintTags(); persist(); toast("清空了");
+  });
+
+  var toastTimer = null;
+  function toast(msg){
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2200);
+  }
+
+  /* ---------- 跨天 ---------- */
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible" && todayKey() !== tk){
+      tk = todayKey(); rec = dayOf(db, tk);
+      noteEl.value = rec.note || "";
+      paintTags(); persist();
+    }
+  });
+
+  /* ---------- 首屏 ---------- */
+  paintMeals(); paintGates(); paintStreak(); paintWeek(); paintTags(); paintStop();
+})();
+</script>
+</body>
+</html>
