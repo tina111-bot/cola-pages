@@ -80,7 +80,7 @@
   }
 
   /* 顶部 */
-  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:24px}
+  .top{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:24px}
   .date{font-size:13px;color:var(--dim);letter-spacing:.06em}
   .datebar{display:flex;align-items:center;gap:5px}
   .navbtn{
@@ -96,10 +96,8 @@
     font:inherit;font-size:12px;color:var(--warm);background:none;border:none;
     padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;
   }
-  .streak{text-align:right;flex:0 0 auto}
-  .streak b{font-size:34px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-  .streak span{font-size:12px;color:var(--dim);margin-left:3px}
-  .streak em{display:block;font-style:normal;font-size:11px;color:var(--dim2);letter-spacing:.12em;margin-bottom:-2px}
+  .streak{text-align:center;flex:0 0 auto}
+  .streak em{display:block;font-style:normal;font-size:11px;color:var(--dim2);letter-spacing:.1em}
 
   h1{font-size:15px;font-weight:500;color:var(--dim);margin:0 0 13px;letter-spacing:.02em}
 
@@ -245,10 +243,6 @@
       <div class="date" id="date"></div>
       <button class="navbtn" id="next" aria-label="后一天">›</button>
     </div>
-    <div class="streak">
-      <em>连打</em>
-      <b id="streak">0</b><span>天</span>
-    </div>
   </div>
 
   <div class="pastbar" id="pastbar">
@@ -308,7 +302,7 @@
   <div class="block">
     <div class="label">这七天</div>
     <div class="week" id="week"></div>
-    <div class="legend">格子里是当天点亮的闸数，0–3</div>
+    <div class="legend">格子里是那天过了几道闸。空着的就是没记，不算什么</div>
   </div>
 
   <div class="done" id="done">今天三道闸都过了。就这样，够好了。</div>
@@ -430,15 +424,7 @@
   }
 
   /* ---------- 连打 ---------- */
-  function paintStreak(){
-    var d = new Date(), n = 0;
-    if(countOn(db.days[ymd(d)]) === 0) d.setDate(d.getDate()-1);
-    while(n < 999){
-      if(countOn(db.days[ymd(d)]) >= 1){ n++; d.setDate(d.getDate()-1); }
-      else break;
-    }
-    document.getElementById("streak").textContent = n;
-  }
+  function paintStreak(){ /* 连打天数已移除：断了就断了，不留账 */ }
 
   /* ---------- 七天 ---------- */
   function paintWeek(){
@@ -456,7 +442,7 @@
       wd.textContent = WEEKDAYS[d.getDay()];
       var cell = document.createElement("div");
       cell.className = "cell" + (n>0 ? " f"+n : "");
-      cell.textContent = n;
+      cell.textContent = n>0 ? n : "";
       col.appendChild(wd); col.appendChild(cell);
       col.style.cursor = "pointer";
       col.addEventListener("click", (function(kk){
